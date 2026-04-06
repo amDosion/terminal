@@ -1,0 +1,96 @@
+// Copyright (c) Microsoft Corporation.
+// Licensed under the MIT license.
+//
+// Master-Slave Terminal Communication Protocol
+// Enables a master terminal to command and monitor multiple slave terminals,
+// including local split panes and LAN-connected remote terminals.
+
+import "ITerminalConnection.idl";
+
+namespace Microsoft.Terminal.TerminalConnection
+{
+    enum SlaveType
+    {
+        Local = 0,   // Local split pane slave
+        Network = 1  // LAN-connected remote slave
+    };
+
+    // Represents a registered slave terminal
+    [default_interface]
+    runtimeclass SlaveInfo
+    {
+        String SlaveId { get; };
+        String DisplayName { get; };
+        SlaveType Type { get; };
+        String RemoteAddress { get; };  // Empty for local slaves
+        Boolean IsConnected { get; };
+    };
+
+    // Event args for when a slave sends output back to master
+    [default_interface]
+    runtimeclass SlaveOutputEventArgs
+    {
+        String SlaveId { get; };
+        String Output { get; };
+    };
+
+    // Event args for slave connection/disconnection
+    [default_interface]
+    runtimeclass SlaveStatusEventArgs
+    {
+        String SlaveId { get; };
+        Boolean Connected { get; };
+        String DisplayName { get; };
+        SlaveType Type { get; };
+    };
+
+    // The master-side connection that wraps a real connection and adds
+    // @ID command routing and slave output aggregation
+    [default_interface]
+    runtimeclass MasterConnection : ITerminalConnection
+    {
+        MasterConnection(ITerminalConnection wrappedConnection);
+
+        // Slave management
+        String RegisterLocalSlave(ITerminalConnection slaveConnection, String displayName);
+        void UnregisterSlave(String slaveId);
+        SlaveInfo GetSlaveInfo(String slaveId);
+
+        // Network slave support
+        void StartNetworkListener(UInt16 port);
+        void StopNetworkListener();
+        Boolean IsListening { get; };
+
+        // Command routing - these are called internally when @ID is parsed
+        void SendToSlave(String slaveId, String command);
+        void SendToMultipleSlaves(String[] slaveIds, String command);
+        void SendToAllSlaves(String command);
+
+        // Events
+        event Windows.Foundation.TypedEventHandler<MasterConnection, SlaveOutputEventArgs> SlaveOutput;
+        event Windows.Foundation.TypedEventHandler<MasterConnection, SlaveStatusEventArgs> SlaveStatusChanged;
+    };
+
+    // The slave-side connection wrapper that forwards output to master
+    // and receives commands from master
+    [default_interface]
+    runtimeclass SlaveConnection : ITerminalConnection
+    {
+        SlaveConnection(ITerminalConnection wrappedConnection, String slaveId);
+
+        String SlaveId { get; };
+
+        // Event raised when this slave produces output (forwarded to master)
+        event Windows.Foundation.TypedEventHandler<SlaveConnection, SlaveOutputEventArgs> OutputForMaster;
+    };
+
+    // Network slave client - connects a remote terminal to a master
+    [default_interface]
+    runtimeclass NetworkSlaveClient : ITerminalConnection
+    {
+        NetworkSlaveClient(String masterHost, UInt16 masterPort, String displayName);
+
+        String AssignedSlaveId { get; };
+        Boolean IsConnectedToMaster { get; };
+    };
+}

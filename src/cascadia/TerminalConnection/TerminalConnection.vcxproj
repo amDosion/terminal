@@ -33,6 +33,15 @@
     <ClInclude Include="EchoConnection.h">
       <DependentUpon>EchoConnection.idl</DependentUpon>
     </ClInclude>
+    <ClInclude Include="MasterConnection.h">
+      <DependentUpon>MasterSlaveConnection.idl</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="SlaveConnection.h">
+      <DependentUpon>MasterSlaveConnection.idl</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="NetworkSlaveClient.h">
+      <DependentUpon>MasterSlaveConnection.idl</DependentUpon>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="CTerminalHandoff.cpp" />
@@ -52,6 +61,15 @@
     <ClCompile Include="ConptyConnection.cpp">
       <DependentUpon>ConptyConnection.idl</DependentUpon>
     </ClCompile>
+    <ClCompile Include="MasterConnection.cpp">
+      <DependentUpon>MasterSlaveConnection.idl</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="SlaveConnection.cpp">
+      <DependentUpon>MasterSlaveConnection.idl</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="NetworkSlaveClient.cpp">
+      <DependentUpon>MasterSlaveConnection.idl</DependentUpon>
+    </ClCompile>
     <ClCompile Include="$(GeneratedFilesDir)module.g.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -60,6 +78,7 @@
     <Midl Include="ConptyConnection.idl" />
     <Midl Include="EchoConnection.idl" />
     <Midl Include="AzureConnection.idl" />
+    <Midl Include="MasterSlaveConnection.idl" />
   </ItemGroup>
   <ItemGroup>
     <PRIResource Include="Resources\en-US\Resources.resw">
@@ -93,7 +112,7 @@
       <AdditionalIncludeDirectories>$(IntDir)..\OpenConsoleProxy;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>$(OpenConsoleCommonOutDir)\conptylib.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>$(OpenConsoleCommonOutDir)\conptylib.lib;Ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <Import Project="$(SolutionDir)build\rules\CollectWildcardResources.targets" />
